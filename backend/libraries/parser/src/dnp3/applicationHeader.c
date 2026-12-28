@@ -1,4 +1,4 @@
-#include "applicationHeader.h"
+#include "application_header.h"
 
 extern void byteToBinary(uint8_t input, char *binary);
 
@@ -22,60 +22,60 @@ const char INN2_RESPONSES[8][17] = {
     "ALREADY EXECU", "BAD CONFIG", "RESERVED", "RESERVED"
 };
 
-application_header_st application_header(uint8_t hexInput[], inn_st *inn_sp, int *caretPosition, dlc_st *dlc_sp, int *inn_active) {
-    application_header_st applHeader_s;
+application_header_st application_header(uint8_t frame[], inn_st *inn_sp, int *carret, dlc_st *dlc_sp, int *inn_active) {
+    application_header_st appl_header_s;
 
     int dir = dlc_sp -> dir != 0 ? 1 : 0;
     
-    memcpy(&applHeader_s, &hexInput[*caretPosition], 2);
-    *caretPosition += 2;
+    memcpy(&appl_header_s, &frame[*carret], 2);
+    *carret += 2;
     if(dir == 1) {
         *inn_active = 0;
     }
     else {
-        memcpy(inn_sp, &hexInput[*caretPosition], 2);    // if rtu to main, get inn bytes
-        *caretPosition += 2;
+        memcpy(inn_sp, &frame[*carret], 2);    // if rtu to main, get inn bytes
+        *carret += 2;
         *inn_active = 1;
     }
 
-    return applHeader_s;
+    return appl_header_s;
 }
 
-void print_application_header(application_header_st applHeader_s, inn_st inn_s, int inn_active) {
+void print_application_header(application_header_st appl_header_s, inn_st inn_s, int inn_active) {
     printf("---- Application Header ----\n");
 
     // Application Control Byte
 
-    printf("First: %02X\n", applHeader_s.acFirst);
+    printf("First: %02X\n", appl_header_s.ac_first);
 
     // 1. First Bit
     // TODO: Figure out what is the difference between appl header first and final vs transport header first and final
-    if(applHeader_s.acFirst != 0) printf("First Fragment\n");
+    if(appl_header_s.ac_first != 0) printf("First Fragment\n");
     else printf("Not First Fragment\n");
 
     // 2. Final Bit
-    if(applHeader_s.acFinal != 0) printf("Final Fragment\n");
+    if(appl_header_s.ac_final != 0) printf("Final Fragment\n");
     else printf("Not Final Fragment\n");
 
     // 3. Application Confirm Bit
-    if(applHeader_s.acApplConfirm != 0) printf("Application Confirmed\n");
+    if(appl_header_s.ac_appl_confirm != 0) printf("Application Confirmed\n");
     else printf("Application Not Confrimed\n");
 
     // 4. Unsolicited Bit
-    if(applHeader_s.acUnsolicited != 0) printf("Unsolicited\n");
+    if(appl_header_s.ac_unsolicited != 0) printf("Unsolicited\n");
     else printf("Not Unsolicited\n");
 
     // 5. Fragment Sequence
-    printf("Fragment Sequence: %04X [%d]\n", applHeader_s.acFragmentSequence, applHeader_s.acFragmentSequence);
+    printf("Fragment Sequence: %04X [%d]\n", appl_header_s.ac_fragment_sequence, appl_header_s.ac_fragment_sequence);
 
 
     // Application Function Code
     printf("Application Function Code: ");
-    if(applHeader_s.applicationFunctionCode <= 33) {
-        printf("%s\n", APP_FUNCTION_CODES[applHeader_s.applicationFunctionCode]);
+    if(appl_header_s.application_function_code <= 33) {
+        printf("%s\n", APP_FUNCTION_CODES[appl_header_s.application_function_code]);
     }
-    else if(applHeader_s.applicationFunctionCode <= 131 && applHeader_s.applicationFunctionCode >= 129) {
-        switch(applHeader_s.applicationFunctionCode) {
+    else if(appl_header_s.application_function_code <= 131 && appl_header_s.application_function_code >= 129) {
+        switch(appl_header_s.application_function_code) {
             case 0X81:
                 printf("%s\n", APP_FUNCTION_CODES[34]);
                 break;
@@ -92,24 +92,24 @@ void print_application_header(application_header_st applHeader_s, inn_st inn_s, 
 
     if(inn_active) {
         printf("Internal Indications:\n");
-        uint8_t inn1Binary[8] = {0};
-        uint8_t inn2Binary[8] = {0};
+        uint8_t inn1_binary[8] = {0};
+        uint8_t inn2_binary[8] = {0};
 
         uint8_t temp1 [] = {inn_s.inn1};
         uint8_t temp2 [] = {inn_s.inn2};
 
 
-        hexToBinary(temp1, sizeof(temp1), (char*) inn1Binary);
-        hexToBinary(temp2, sizeof(temp2), (char*) inn2Binary);
+        hexToBinary(temp1, sizeof(temp1), (char*) inn1_binary);
+        hexToBinary(temp2, sizeof(temp2), (char*) inn2_binary);
 
         printf("-- INN 1 --\n");
         for(int i = 0; i < 8; i++) {
-            if(inn1Binary[i] == 1) printf("%s\n", INN1_RESPONSES[i]);
+            if(inn1_binary[i] == 1) printf("%s\n", INN1_RESPONSES[i]);
         }
 
         printf("-- INN 2 --\n");
         for(int i = 0; i < 8; i++) {
-            if(inn2Binary[i] == 1) printf("%s\n", INN2_RESPONSES[i]);
+            if(inn2_binary[i] == 1) printf("%s\n", INN2_RESPONSES[i]);
         }
     }
 }
