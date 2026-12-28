@@ -123,12 +123,12 @@ int request_data(uint8_t *send_buffer, int group, int variation, int data_start,
     request_sp->transport_header.first = 1;
     request_sp->transport_header.segmentSequence = 0;
 
-    request_sp->application_header_s.acFirst = 1;
-    request_sp->application_header_s.acFinal = 1;
-    request_sp->application_header_s.acApplConfirm = 0;
-    request_sp->application_header_s.acUnsolicited = 0;
-    request_sp->application_header_s.acFragmentSequence = 0;
-    request_sp->application_header_s.applicationFunctionCode = 1;
+    request_sp->application_header_s.ac_first = 1;
+    request_sp->application_header_s.ac_final = 1;
+    request_sp->application_header_s.ac_appl_confirm = 0;
+    request_sp->application_header_s.ac_unsolicited = 0;
+    request_sp->application_header_s.ac_fragment_sequence = 0;
+    request_sp->application_header_s.application_function_code = 1;
 
     request_sp->object_header_s.group = group >= 1 ? group : 1;
     request_sp->object_header_s.variation = variation > 0 ? variation : 1;
@@ -222,12 +222,12 @@ int write_data(uint8_t *send_buffer, uint8_t *recieve_buffer, uint64_t points[],
     packet_sp->transport_header.first = 1;
     packet_sp->transport_header.segmentSequence = 0;
 
-    packet_sp->application_header_s.acFirst = 1;
-    packet_sp->application_header_s.acFinal = 1;
-    packet_sp->application_header_s.acApplConfirm = 0;
-    packet_sp->application_header_s.acUnsolicited = 0;
-    packet_sp->application_header_s.acFragmentSequence = 0;
-    packet_sp->application_header_s.applicationFunctionCode = 0x81;
+    packet_sp->application_header_s.ac_first = 1;
+    packet_sp->application_header_s.ac_final = 1;
+    packet_sp->application_header_s.ac_appl_confirm = 0;
+    packet_sp->application_header_s.ac_unsolicited = 0;
+    packet_sp->application_header_s.ac_fragment_sequence = 0;
+    packet_sp->application_header_s.application_function_code = 0x81;
     packet_sp->inn_s.inn1 = 0;
     packet_sp->inn_s.inn2 = 0;
 
